@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% from "_macros.html" import stock_badge %}
+{% block title %}Products{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Products</h1>
+  {% if g.user.role == 'admin' %}
+  <a href="{{ url_for('products_new') }}" class="btn btn-primary">+ Add product</a>
+  {% endif %}
+</div>
+
+<form method="get" class="filters card">
+  <input type="search" name="q" value="{{ f.q }}" placeholder="Search name, SKU or category…">
+  <select name="category">
+    <option value="">All categories</option>
+    {% for c in categories %}<option value="{{ c }}" {{ 'selected' if f.category == c }}>{{ c }}</option>{% endfor %}
+  </select>
+  <select name="supplier">
+    <option value="">All suppliers</option>
+    {% for s in suppliers %}<option value="{{ s.id }}" {{ 'selected' if f.supplier == s.id|string }}>{{ s.name }}</option>{% endfor %}
+    <option value="none" {{ 'selected' if f.supplier == 'none' }}>No supplier</option>
+  </select>
+  <select name="status">
+    <option value="">Any status</option>
+    <option value="ok" {{ 'selected' if f.status == 'ok' }}>In stock</option>
+    <option value="low" {{ 'selected' if f.status == 'low' }}>Low stock</option>
+    <option value="out" {{ 'selected' if f.status == 'out' }}>Out of stock</option>
+  </select>
+  <select name="sort">
+    {% for key, label in [('name','Sort: Name'),('sku','Sort: SKU'),('category','Sort: Category'),('qty_asc','Sort: Qty (low → high)'),('qty_desc','Sort: Qty (high → low)'),('price','Sort: Price (high → low)')] %}
+      <option value="{{ key }}" {{ 'selected' if f.sort == key }}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="btn">Search</button>
+  {% if f.q or f.category or f.supplier or f.status %}<a href="{{ url_for('products_list') }}" class="btn btn-ghost">Clear</a>{% endif %}
+</form>
+
+<section class="card">
+  <p class="muted small">{{ products|length }} product{{ '' if products|length == 1 else 's' }} found</p>
+  {% if products %}
+  <div class="table-wrap">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>SKU</th><th>Name</th><th>Category</th><th>Supplier</th>
+        <th class="num">Cost</th><th class="num">Price</th><th class="num">Qty</th><th class="num">Min</th>
+        <th>Status</th><th class="actions">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for p in products %}
+      <tr>
+        <td class="mono">{{ p.sku }}</td>
+        <td>{{ p.name }}</td>
+        <td>{{ p.category }}</td>
+        <td>{{ p.supplier_name or '—' }}</td>
+        <td class="num">{{ p.cost_price | inr }}</td>
+        <td class="num">{{ p.selling_price | inr }}</td>
+        <td class="num"><strong>{{ p.quantity }}</strong></td>
+        <td class="num">{{ p.min_stock }}</td>
+        <td>{{ stock_badge(p) }}</td>
+        <td class="actions">
+          <a class="btn btn-sm" href="{{ url_for('stock', product_id=p.id, tx='IN') }}">+ In</a>
+          <a class="btn btn-sm" href="{{ url_for('stock', product_id=p.id, tx='OUT') }}">− Out</a>
+          {% if g.user.role == 'admin' %}
+          <a class="btn btn-sm" href="{{ url_for('products_edit', product_id=p.id) }}">Edit</a>
+          <form method="post" action="{{ url_for('products_delete', product_id=p.id) }}" class="inline"
+                data-confirm="Delete '{{ p.name }}'? Its transaction history will also be deleted.">
+            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+    <p class="empty">No products match your search.</p>
+  {% endif %}
+</section>
+{% endblock %}

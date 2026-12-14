@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{% endblock %} · Stationery Inventory</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% set ep = request.endpoint or '' %}
+{% if g.user %}
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">SI</div>
+      <div>Stationery<br><small>Inventory</small></div>
+    </div>
+    <nav>
+      <a href="{{ url_for('dashboard') }}" class="{{ 'active' if ep == 'dashboard' }}">Dashboard</a>
+      <a href="{{ url_for('products_list') }}" class="{{ 'active' if ep.startswith('products') }}">Products</a>
+      <a href="{{ url_for('stock') }}" class="{{ 'active' if ep == 'stock' }}">Stock In / Out</a>
+      <a href="{{ url_for('low_stock') }}" class="{{ 'active' if ep == 'low_stock' }}">Low Stock</a>
+      <a href="{{ url_for('suppliers_list') }}" class="{{ 'active' if ep.startswith('suppliers') }}">Suppliers</a>
+      {% if g.user.role == 'admin' %}
+      <a href="{{ url_for('users_list') }}" class="{{ 'active' if ep.startswith('users') }}">Users</a>
+      {% endif %}
+    </nav>
+    <div class="user-box">
+      <div><strong>{{ g.user.username }}</strong> <span class="role role-{{ g.user.role }}">{{ g.user.role }}</span></div>
+      <div class="user-links">
+        <a href="{{ url_for('account') }}">Change password</a>
+        <form method="post" action="{{ url_for('logout') }}" class="inline">
+          <button type="submit" class="link-btn">Log out</button>
+        </form>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content">
+    {% include "_flashes.html" %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% else %}
+  {% block public %}{% endblock %}
+{% endif %}
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{# Reusable bits of HTML #}
+
+{% macro stock_badge(p) -%}
+  {% if p.quantity == 0 %}<span class="badge badge-danger">Out of stock</span>
+  {% elif p.quantity <= p.min_stock %}<span class="badge badge-warning">Low stock</span>
+  {% else %}<span class="badge badge-success">In stock</span>{% endif %}
+{%- endmacro %}
+
+{% macro tx_badge(t) -%}
+  {% if t.type == 'IN' %}<span class="badge badge-in">IN +{{ t.quantity }}</span>
+  {% else %}<span class="badge badge-out">OUT −{{ t.quantity }}</span>{% endif %}
+{%- endmacro %}

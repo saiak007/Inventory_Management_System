@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% from "_macros.html" import tx_badge %}
+{% block title %}Stock In / Out{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Stock In / Out</h1></div>
+
+<form method="post" class="card form" id="stock-form">
+  <h2>Record a stock movement</h2>
+  <div class="form-grid">
+    <label class="span-2">Product *
+      <select name="product_id" id="stock-product" required>
+        <option value="">— Choose a product —</option>
+        {% for p in products %}
+          <option value="{{ p.id }}" data-qty="{{ p.quantity }}" {{ 'selected' if selected_id == p.id }}>
+            {{ p.sku }} · {{ p.name }} (available: {{ p.quantity }})
+          </option>
+        {% endfor %}
+      </select>
+      <span class="hint" id="stock-available"></span>
+    </label>
+    <fieldset class="type-toggle">
+      <legend>Movement *</legend>
+      <label class="toggle toggle-in"><input type="radio" name="type" value="IN" {{ 'checked' if selected_type != 'OUT' }}> Stock IN <small>(purchase / return)</small></label>
+      <label class="toggle toggle-out"><input type="radio" name="type" value="OUT" {{ 'checked' if selected_type == 'OUT' }}> Stock OUT <small>(sale / damage)</small></label>
+    </fieldset>
+    <label>Quantity *
+      <input type="number" name="quantity" id="stock-qty" min="1" step="1" required>
+    </label>
+    <label class="span-2">Note
+      <input type="text" name="note" maxlength="200" placeholder="e.g. Purchased from ABC Traders, Counter sale, Damaged…">
+    </label>
+  </div>
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">Save movement</button>
+  </div>
+</form>
+
+<section class="card">
+  <div class="card-head"><h2>Transaction history</h2></div>
+  <form method="get" class="filters">
+    <input type="search" name="q" value="{{ f.q }}" placeholder="Search product, SKU, note or user…">
+    <select name="type">
+      <option value="">IN &amp; OUT</option>
+      <option value="IN" {{ 'selected' if f.type == 'IN' }}>Only IN</option>
+      <option value="OUT" {{ 'selected' if f.type == 'OUT' }}>Only OUT</option>
+    </select>
+    <label class="inline-label">From <input type="date" name="date_from" value="{{ f.date_from }}"></label>
+    <label class="inline-label">To <input type="date" name="date_to" value="{{ f.date_to }}"></label>
+    <button type="submit" class="btn">Filter</button>
+    {% if f.q or f.type or f.date_from or f.date_to %}<a href="{{ url_for('stock') }}" class="btn btn-ghost">Clear</a>{% endif %}
+  </form>
+
+  <p class="muted small">{{ history|length }} transaction{{ '' if history|length == 1 else 's' }}{{ ' (showing latest 300)' if history|length == 300 }}</p>
+  {% if history %}
+  <div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>When</th><th>Product</th><th>Movement</th><th>Note</th><th>By</th></tr></thead>
+    <tbody>
+    {% for t in history %}
+      <tr>
+        <td class="nowrap">{{ t.created_at[:16] }}</td>
+        <td>{{ t.product_name }} <span class="muted small">{{ t.sku }}</span></td>
+        <td>{{ tx_badge(t) }}</td>
+        <td>{{ t.note or '' }}</td>
+        <td>{{ t.username or '—' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+    <p class="empty">No transactions match.</p>
+  {% endif %}
+</section>
+{% endblock %}

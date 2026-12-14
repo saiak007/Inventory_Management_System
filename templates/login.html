@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block public %}
+<div class="login-page">
+  <form method="post" class="card login-card">
+    <div class="brand brand-center">
+      <div class="logo">SI</div>
+      <div>Stationery Inventory</div>
+    </div>
+    {% include "_flashes.html" %}
+    <label>Username
+      <input type="text" name="username" value="{{ username or '' }}" required autofocus autocomplete="username">
+    </label>
+    <label>Password
+      <input type="password" name="password" required autocomplete="current-password">
+    </label>
+    <button type="submit" class="btn btn-primary btn-block">Log in</button>
+    <p class="muted small">Demo logins: <code>admin / admin123</code> · <code>staff / staff123</code></p>
+  </form>
+</div>
+{% endblock %}

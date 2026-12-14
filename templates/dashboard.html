@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% from "_macros.html" import stock_badge, tx_badge %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Dashboard</h1>
+  <a href="{{ url_for('stock') }}" class="btn btn-primary">Record stock movement</a>
+</div>
+
+<div class="stats">
+  <a class="stat" href="{{ url_for('products_list') }}">
+    <span class="stat-label">Products</span>
+    <span class="stat-value">{{ stats.products }}</span>
+    <span class="stat-sub">{{ supplier_count }} suppliers</span>
+  </a>
+  <div class="stat">
+    <span class="stat-label">Units in stock</span>
+    <span class="stat-value">{{ "{:,}".format(stats.units) }}</span>
+  </div>
+  <div class="stat">
+    <span class="stat-label">Inventory value (cost)</span>
+    <span class="stat-value">{{ stats.cost_value | inr }}</span>
+    <span class="stat-sub">Sale value {{ stats.sale_value | inr }}</span>
+  </div>
+  <a class="stat {{ 'stat-alert' if stats.low }}" href="{{ url_for('low_stock') }}">
+    <span class="stat-label">Low / out of stock</span>
+    <span class="stat-value">{{ stats.low }}</span>
+    <span class="stat-sub">{{ stats.out_of_stock }} completely out</span>
+  </a>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <div class="card-head">
+      <h2>Needs restocking</h2>
+      <a href="{{ url_for('low_stock') }}">View all</a>
+    </div>
+    {% if low_items %}
+    <table class="table">
+      <thead><tr><th>Product</th><th class="num">Qty</th><th class="num">Min</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for p in low_items %}
+        <tr>
+          <td>{{ p.name }} <span class="muted small">{{ p.sku }}</span></td>
+          <td class="num">{{ p.quantity }}</td>
+          <td class="num">{{ p.min_stock }}</td>
+          <td>{{ stock_badge(p) }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <p class="empty">Everything is well stocked.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Top selling (last 30 days)</h2></div>
+    {% if top_movers %}
+    {% set max_moved = top_movers[0].moved %}
+    <ul class="bars">
+      {% for m in top_movers %}
+      <li>
+        <div class="bar-label"><span>{{ m.name }}</span><strong>{{ m.moved }}</strong></div>
+        <div class="bar"><div class="bar-fill" style="width: {{ (m.moved / max_moved * 100) | round(1) }}%"></div></div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+      <p class="empty">No stock went out in the last 30 days.</p>
+    {% endif %}
+  </section>
+</div>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Recent transactions</h2>
+    <a href="{{ url_for('stock') }}">Full history</a>
+  </div>
+  {% if recent %}
+  <table class="table">
+    <thead><tr><th>When</th><th>Product</th><th>Movement</th><th>Note</th><th>By</th></tr></thead>
+    <tbody>
+    {% for t in recent %}
+      <tr>
+        <td class="nowrap">{{ t.created_at[:16] }}</td>
+        <td>{{ t.product_name }} <span class="muted small">{{ t.sku }}</span></td>
+        <td>{{ tx_badge(t) }}</td>
+        <td>{{ t.note or '' }}</td>
+        <td>{{ t.username or '—' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="empty">No transactions yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

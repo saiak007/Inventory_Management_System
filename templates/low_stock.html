@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_macros.html" import stock_badge %}
+{% block title %}Low Stock{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Low Stock</h1></div>
+<p class="muted">Products at or below their minimum stock level. The suggested order brings stock back up to twice the minimum.</p>
+
+<section class="card">
+  {% if items %}
+  <div class="table-wrap">
+  <table class="table">
+    <thead>
+      <tr><th>SKU</th><th>Product</th><th class="num">Available</th><th class="num">Minimum</th>
+          <th class="num">Short by</th><th class="num">Suggested order</th><th>Supplier</th><th>Status</th><th class="actions"></th></tr>
+    </thead>
+    <tbody>
+    {% for p in items %}
+      <tr>
+        <td class="mono">{{ p.sku }}</td>
+        <td>{{ p.name }}</td>
+        <td class="num"><strong>{{ p.quantity }}</strong></td>
+        <td class="num">{{ p.min_stock }}</td>
+        <td class="num">{{ p.shortage }}</td>
+        <td class="num">{{ p.suggested_order }}</td>
+        <td>{% if p.supplier_name %}{{ p.supplier_name }}<br><span class="muted small">{{ p.supplier_phone or '' }}</span>{% else %}—{% endif %}</td>
+        <td>{{ stock_badge(p) }}</td>
+        <td class="actions"><a class="btn btn-sm btn-primary" href="{{ url_for('stock', product_id=p.id, tx='IN') }}">Restock</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+    <p class="empty">Nothing is running low.</p>
+  {% endif %}
+</section>
+{% endblock %}

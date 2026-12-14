@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Suppliers{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Suppliers</h1>
+  {% if g.user.role == 'admin' %}
+  <a href="{{ url_for('suppliers_new') }}" class="btn btn-primary">+ Add supplier</a>
+  {% endif %}
+</div>
+
+<form method="get" class="filters card">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search name, contact, phone or email…">
+  <button type="submit" class="btn">Search</button>
+  {% if q %}<a href="{{ url_for('suppliers_list') }}" class="btn btn-ghost">Clear</a>{% endif %}
+</form>
+
+<section class="card">
+  {% if suppliers %}
+  <div class="table-wrap">
+  <table class="table">
+    <thead>
+      <tr><th>Name</th><th>Contact person</th><th>Phone</th><th>Email</th><th>Address</th><th class="num">Products</th><th class="actions">Actions</th></tr>
+    </thead>
+    <tbody>
+    {% for s in suppliers %}
+      <tr>
+        <td><strong>{{ s.name }}</strong></td>
+        <td>{{ s.contact_person or '—' }}</td>
+        <td class="nowrap">{{ s.phone or '—' }}</td>
+        <td>{% if s.email %}<a href="mailto:{{ s.email }}">{{ s.email }}</a>{% else %}—{% endif %}</td>
+        <td>{{ s.address or '—' }}</td>
+        <td class="num"><a href="{{ url_for('products_list', supplier=s.id) }}">{{ s.product_count }}</a></td>
+        <td class="actions">
+          {% if g.user.role == 'admin' %}
+          <a class="btn btn-sm" href="{{ url_for('suppliers_edit', supplier_id=s.id) }}">Edit</a>
+          <form method="post" action="{{ url_for('suppliers_delete', supplier_id=s.id) }}" class="inline"
+                data-confirm="Delete supplier '{{ s.name }}'? Its {{ s.product_count }} product(s) will be kept but left without a supplier.">
+            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+    <p class="empty">No suppliers found.</p>
+  {% endif %}
+</section>
+{% endblock %}

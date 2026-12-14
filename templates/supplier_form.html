@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Add supplier' if is_new else 'Edit supplier' }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ 'Add supplier' if is_new else 'Edit supplier' }}</h1>
+  <a href="{{ url_for('suppliers_list') }}" class="btn btn-ghost">← Back to suppliers</a>
+</div>
+
+<form method="post" class="card form">
+  <div class="form-grid">
+    <label>Supplier name *
+      <input type="text" name="name" value="{{ supplier.name }}" required maxlength="100">
+    </label>
+    <label>Contact person
+      <input type="text" name="contact_person" value="{{ supplier.contact_person or '' }}" maxlength="100">
+    </label>
+    <label>Phone
+      <input type="tel" name="phone" value="{{ supplier.phone or '' }}" maxlength="20">
+    </label>
+    <label>Email
+      <input type="email" name="email" value="{{ supplier.email or '' }}" maxlength="100">
+    </label>
+    <label class="span-2">Address
+      <textarea name="address" rows="2" maxlength="250">{{ supplier.address or '' }}</textarea>
+    </label>
+  </div>
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">{{ 'Add supplier' if is_new else 'Save changes' }}</button>
+    <a href="{{ url_for('suppliers_list') }}" class="btn btn-ghost">Cancel</a>
+  </div>
+</form>
+{% endblock %}
