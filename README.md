@@ -6,7 +6,7 @@ A small full-stack web app: **Python + Flask** (backend), **SQLite** (database),
 ## Run it
 
 ```powershell
-cd "D:\Project - Inventory"
+cd Inventory_Management_System   # go into the project folder
 venv\Scripts\activate          # prompt now starts with (venv)
 python app.py
 ```
